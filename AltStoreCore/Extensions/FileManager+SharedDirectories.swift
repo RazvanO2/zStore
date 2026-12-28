@@ -17,6 +17,13 @@ public extension FileManager
         return sharedDirectoryURL
     }
     
+    /// Directory for AltStore's database and cached apps.
+    var altstoreDataDirectory: URL? {
+        // LiveContainer's app group may still contain data from its embedded SideStore, which uses the same paths but an incompatible database.
+        guard Bundle.isEmbeddedInLiveContainer else { return self.altstoreSharedDirectory }
+        return self.altstoreSharedDirectory?.appendingPathComponent("AltStore", isDirectory: true)
+    }
+    
     var appBackupsDirectory: URL? {
         let appBackupsDirectory = self.altstoreSharedDirectory?.appendingPathComponent("Backups", isDirectory: true)
         return appBackupsDirectory

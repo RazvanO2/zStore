@@ -151,10 +151,13 @@ class InstallAppOperation: ResultOperation<InstalledApp>, @unchecked Sendable
                     }
                 }
 
-                activeProfiles = Set(activeApps.flatMap { (installedApp) -> [String] in
-                    let appExtensionProfiles = installedApp.appExtensions.map { $0.resignedBundleIdentifier }
-                    return [installedApp.resignedBundleIdentifier] + appExtensionProfiles
-                })
+                if !Bundle.isEmbeddedInLiveContainer // Don't remove profiles of apps installed with iloader.
+                {
+                    activeProfiles = Set(activeApps.flatMap { (installedApp) -> [String] in
+                        let appExtensionProfiles = installedApp.appExtensions.map { $0.resignedBundleIdentifier }
+                        return [installedApp.resignedBundleIdentifier] + appExtensionProfiles
+                    })
+                }
             }
             
             let resignedBundleID = installedApp.resignedBundleIdentifier

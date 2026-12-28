@@ -55,15 +55,41 @@ public extension Bundle
 
 public extension Bundle
 {
-    static var baseAltStoreAppGroupID = "group.com.rileytestut.AltStore"
+    // LiveContainer swizzles these four members when it runs AltStore from inside its own bundle (SideStoreSupport/SideStoreHooks.m),
+    // so their names must match the ones it expects.
+    
+    /// The app that's installed on the device: LiveContainer when AltStore is embedded, otherwise AltStore itself.
+    @objc dynamic class var activeBundle: Bundle { .main }
+    
+    /// Original (i.e. not resigned) bundle identifier of `activeBundle`.
+    @objc dynamic class var appbundleIdentifier: String { "com.rileytestut.AltStore" }
+    
+    @objc dynamic class var baseAltStoreAppGroupID: String { "group.com.rileytestut.AltStore" }
+    
+    @objc dynamic var altstoreAppGroup: String? {
+        let appGroup = self.appGroups.first { $0.contains(Bundle.baseAltStoreAppGroupID) }
+        return appGroup
+    }
+    
+    class var isEmbeddedInLiveContainer: Bool {
+        return self.activeBundle != .main
+    }
+    
+    /// Returns a value added to Info.plist at install time.
+    /// iloader adds values to the embedded AltStore bundle, but AltStore adds them to `activeBundle` whenever it re-signs itself, so prefer the latter.
+    class func installedInfo(forKey key: String) -> String?
+    {
+        let value = self.activeBundle.object(forInfoDictionaryKey: key) ?? self.main.object(forInfoDictionaryKey: key)
+        return value as? String
+    }
+    
+    class var installedCertificateURL: URL {
+        let certificateURL = self.activeBundle.certificateURL
+        return FileManager.default.fileExists(atPath: certificateURL.path) ? certificateURL : self.main.certificateURL
+    }
     
     var appGroups: [String] {
         return self.infoDictionary?[Bundle.Info.appGroups] as? [String] ?? []
-    }
-    
-    var altstoreAppGroup: String? {        
-        let appGroup = self.appGroups.first { $0.contains(Bundle.baseAltStoreAppGroupID) }
-        return appGroup
     }
     
     var completeInfoDictionary: [String : Any]? {

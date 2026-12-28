@@ -7,7 +7,7 @@
 //
 
 import XCTest
-@testable import AltStore
+@testable import SideStore
 @testable import AltStoreCore
 
 import AltSign

@@ -113,7 +113,7 @@ private extension RefreshAppOperation
                         Logger.sideload.debug("Sending refresh app request...")
 
                         var activeProfiles: Set<String>?
-                        if UserDefaults.standard.activeAppsLimit != nil
+                        if UserDefaults.standard.activeAppsLimit != nil && !Bundle.isEmbeddedInLiveContainer // Don't remove profiles of apps installed with iloader.
                         {
                             // When installing these new profiles, AltServer will remove all non-active profiles to ensure we remain under limit.
                             let activeApps = InstalledApp.fetchActiveApps(in: context)

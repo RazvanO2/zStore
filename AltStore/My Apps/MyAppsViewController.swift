@@ -31,6 +31,7 @@ extension MyAppsViewController
     }
 }
 
+@objc(MyAppsViewController) // LiveContainer looks up this name to add its exit button.
 class MyAppsViewController: UICollectionViewController, PeekPopPreviewing
 {
     private let coordinator = NSFileCoordinator()

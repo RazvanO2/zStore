@@ -20,6 +20,25 @@ import Nuke
 
 extension UIApplication: LegacyBackgroundFetching {}
 
+private extension ALTProvisioningProfile
+{
+    /// UDID of the device we're running on, or `nil` if the profile contains several devices with the same chip.
+    var currentDeviceID: String? {
+        guard self.deviceIDs.count > 1 else { return self.deviceIDs.first }
+        
+        // iOS doesn't let apps read the UDID, but since A12 it starts with the chip ID (e.g. 00008150-…),
+        // which is also how the kernel version ends (e.g. …/RELEASE_ARM64_T8150). Older devices' UDIDs have no dash.
+        var systemInfo = utsname()
+        uname(&systemInfo)
+        
+        let kernelVersion = withUnsafeBytes(of: systemInfo.version) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+        let chipID = kernelVersion.suffix(4)
+        
+        let deviceIDs = self.deviceIDs.filter { $0.hasPrefix("0000\(chipID)-") || (chipID < "8020" && !$0.contains("-")) }
+        return deviceIDs.count == 1 ? deviceIDs[0] : nil
+    }
+}
+
 extension AppDelegate
 {
     static let openPatreonSettingsDeepLinkNotification = Notification.Name("com.rileytestut.AltStore.OpenPatreonSettingsDeepLinkNotification")
@@ -97,11 +116,20 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             UserDefaults.shared.didResetAnisetteServer = .now
         }
         
-        UserDefaults.standard.preferredServerID = Bundle.main.object(forInfoDictionaryKey: Bundle.Info.serverID) as? String
+        UserDefaults.standard.preferredServerID = Bundle.installedInfo(forKey: Bundle.Info.serverID)
         
         #if !NOTARIZED
-        // Installed with AltServer, so cache UDID from Info.plist.
-        UserDefaults.shared.deviceID = Bundle.main.object(forInfoDictionaryKey: Bundle.Info.deviceID) as? String
+        if let deviceID = Bundle.installedInfo(forKey: Bundle.Info.deviceID)
+        {
+            // Installed with AltServer, so cache UDID from Info.plist.
+            UserDefaults.shared.deviceID = deviceID
+        }
+        else if let deviceID = ALTProvisioningProfile(url: Bundle.activeBundle.provisioningProfileURL)?.currentDeviceID
+        {
+            // Installed with iloader, which doesn't provide the UDID, so find it in our provisioning profile.
+            // If that's not possible, we ask for it once when signing in.
+            UserDefaults.shared.deviceID = deviceID
+        }
         #endif
         
         #if DEBUG || BETA
@@ -302,6 +330,9 @@ extension AppDelegate
         #if DEBUG
         UIApplication.shared.registerForRemoteNotifications()
         #endif
+        
+        // iOS would launch LiveContainer for background tasks, not us. Its "Refresh All Apps" shortcut refreshes in the background instead.
+        guard !Bundle.isEmbeddedInLiveContainer else { return }
         
         let isRegistered = BGTaskScheduler.shared.register(forTaskWithIdentifier: AppDelegate.backgroundRefreshTaskID, using: DispatchQueue.main) { task in
             self.handleBackgroundRefreshTask(task)

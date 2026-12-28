@@ -24,7 +24,7 @@ fileprivate class PersistentContainer: RSTPersistentContainer, @unchecked Sendab
 {
     override class func defaultDirectoryURL() -> URL
     {
-        guard let sharedDirectoryURL = FileManager.default.altstoreSharedDirectory else { return super.defaultDirectoryURL() }
+        guard let sharedDirectoryURL = FileManager.default.altstoreDataDirectory else { return super.defaultDirectoryURL() }
         
         let databaseDirectoryURL = sharedDirectoryURL.appendingPathComponent("Database")
         try? FileManager.default.createDirectory(at: databaseDirectoryURL, withIntermediateDirectories: true, attributes: nil)
@@ -286,7 +286,7 @@ private extension DatabaseManager
         
         let context = self.persistentContainer.newBackgroundContext()
         context.performAndWait {
-            guard let localApp = ALTApplication(fileURL: Bundle.main.bundleURL) else { return }
+            guard let localApp = ALTApplication(fileURL: Bundle.activeBundle.bundleURL) else { return }
             
             let altStoreSource: Source
             
@@ -314,11 +314,14 @@ private extension DatabaseManager
                 storeApp.source = altStoreSource
             }
                         
-            let serialNumber = Bundle.main.object(forInfoDictionaryKey: Bundle.Info.certificateID) as? String
+            let serialNumber = Bundle.installedInfo(forKey: Bundle.Info.certificateID)
             let installedApp: InstalledApp
             
-            if let app = storeApp.installedApp
+            // LiveContainer isn't listed in AltStore's source, so its StoreApp is deleted whenever the source updates.
+            // Look up InstalledApp directly in that case to preserve its refreshed expiration date.
+            if let app = storeApp.installedApp ?? InstalledApp.fetchAltStore(in: context)
             {
+                app.storeApp = storeApp
                 installedApp = app
             }
             else
@@ -378,7 +381,7 @@ private extension DatabaseManager
                 FileManager.default.prepareTemporaryURL() { (temporaryFileURL) in
                     do
                     {
-                        try FileManager.default.copyItem(at: Bundle.main.bundleURL, to: temporaryFileURL)
+                        try FileManager.default.copyItem(at: Bundle.activeBundle.bundleURL, to: temporaryFileURL)
                         
                         guard let appBundle = Bundle(url: temporaryFileURL) else { throw ALTError(.invalidApp) }
                         try update(appBundle, bundleID: StoreApp.altstoreAppID)

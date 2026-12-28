@@ -271,6 +271,11 @@ class AuthenticationOperation: ResultOperation<(ALTTeam, ALTCertificate, ALTAppl
                 Keychain.shared.signingCertificate = altCertificate.p12Data()
                 Keychain.shared.signingCertificatePassword = altCertificate.machineIdentifier
                 
+                if Bundle.isEmbeddedInLiveContainer
+                {
+                    self.shareWithLiveContainer(altCertificate)
+                }
+                
                 self.showInstructionsIfNecessary() { (didShowInstructions) in
                     
                     let signer = ALTSigner(team: altTeam, certificate: altCertificate)
@@ -323,6 +328,21 @@ private extension AuthenticationOperation
 
 private extension AuthenticationOperation
 {
+    // LiveContainer signs its apps with our certificate, so provide it directly instead of requiring users to import it.
+    func shareWithLiveContainer(_ certificate: ALTCertificate)
+    {
+        // LiveContainer redirects every UserDefaults suite we open into our own container, so we must use its existing instance.
+        guard
+            let liveContainerDefaults = (UserDefaults.self as AnyObject).perform(Selector(("lcSharedDefaults")))?.takeUnretainedValue() as? UserDefaults,
+            let password = certificate.machineIdentifier,
+            let data = certificate.encryptedP12Data(withPassword: password)
+        else { return Logger.sideload.error("Failed to share signing certificate with LiveContainer.") }
+        
+        liveContainerDefaults.set(data, forKey: "LCCertificateData")
+        liveContainerDefaults.set(password, forKey: "LCCertificatePassword")
+        liveContainerDefaults.set(Date(), forKey: "LCCertificateUpdateDate")
+    }
+    
     func signIn(completionHandler: @escaping (Result<(ALTAccount, ALTAppleAPISession), Swift.Error>) -> Void)
     {
         func authenticate()
@@ -615,11 +635,10 @@ private extension AuthenticationOperation
                     completionHandler(.success(certificate))
                 }
                 else if
-                    let serialNumber = Bundle.main.object(forInfoDictionaryKey: Bundle.Info.certificateID) as? String,
+                    let serialNumber = Bundle.installedInfo(forKey: Bundle.Info.certificateID),
                     let certificate = certificates.first(where: { $0.serialNumber == serialNumber }),
                     let machineIdentifier = certificate.machineIdentifier,
-                    FileManager.default.fileExists(atPath: Bundle.main.certificateURL.path),
-                    let data = try? Data(contentsOf: Bundle.main.certificateURL),
+                    let data = try? Data(contentsOf: Bundle.installedCertificateURL),
                     let localCertificate = ALTCertificate(p12Data: data, password: machineIdentifier)
                 {
                     // We have an embedded certificate that hasn't been revoked.
@@ -752,7 +771,7 @@ private extension AuthenticationOperation
         
         #else
         
-        guard let application = ALTApplication(fileURL: Bundle.main.bundleURL), let provisioningProfile = application.provisioningProfile else { return completionHandler(false) }
+        guard let application = ALTApplication(fileURL: Bundle.activeBundle.bundleURL), let provisioningProfile = application.provisioningProfile else { return completionHandler(false) }
         
         // If we're not using the same certificate used to install AltStore, warn user that they need to refresh.
         guard !provisioningProfile.certificates.contains(signer.certificate) else { return completionHandler(false) }

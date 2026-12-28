@@ -431,6 +431,14 @@ private extension SettingsViewController
             let isHidden = !(UserDefaults.standard.isCowExploitSupported && UserDefaults.standard.isDebugModeEnabled)
             return isHidden
             
+        case .appRefresh:
+            // LiveContainer handles background refreshes with its "Refresh All Apps" shortcut.
+            return Bundle.isEmbeddedInLiveContainer
+            
+        case .remoteAltServer:
+            // Requires a loopback VPN, so we only support refreshing with AltServer.
+            return true
+            
         default: return false
         }
     }

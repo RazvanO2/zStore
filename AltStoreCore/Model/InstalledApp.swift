@@ -379,7 +379,7 @@ public extension InstalledApp
 public extension InstalledApp
 {
     class var appsDirectoryURL: URL {
-        let baseDirectory = FileManager.default.altstoreSharedDirectory ?? FileManager.default.applicationSupportDirectory
+        let baseDirectory = FileManager.default.altstoreDataDirectory ?? FileManager.default.applicationSupportDirectory
         let appsDirectoryURL = baseDirectory.appendingPathComponent("Apps")
         
         do { try FileManager.default.createDirectory(at: appsDirectoryURL, withIntermediateDirectories: true, attributes: nil) }

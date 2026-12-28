@@ -50,6 +50,24 @@ class FetchProvisioningProfilesOperation: ResultOperation<[String: ALTProvisioni
         
         Logger.sideload.notice("Fetching provisioning profiles for app \(self.context.bundleIdentifier, privacy: .public)...")
         
+        if Bundle.isEmbeddedInLiveContainer, app.isAltStoreApp, !(self.context is InstallAppOperationContext)
+        {
+            Task<Void, Never> {
+                do
+                {
+                    let profiles = try await self.renewLiveContainerProfiles(for: app, team: team, session: session)
+                    self.progress.completedUnitCount += 1
+                    self.finish(.success(profiles))
+                }
+                catch
+                {
+                    self.finish(.failure(error))
+                }
+            }
+            
+            return
+        }
+        
         self.progress.totalUnitCount = Int64(1 + app.appExtensions.count)
         
         self.prepareProvisioningProfile(for: app, parentApp: nil, resignedParentBundleID: nil, team: team, session: session) { (result) in
@@ -120,6 +138,38 @@ class FetchProvisioningProfilesOperation: ResultOperation<[String: ALTProvisioni
 
 extension FetchProvisioningProfilesOperation
 {
+    // iloader configures LiveContainer's App ID itself, and by default signs its app extensions with the main app's profile.
+    // So when refreshing, only renew profiles for App IDs that already exist and leave the App IDs unchanged. Registering the extensions
+    // would use up free accounts' App ID limit, and changing features could result in a profile that no longer covers the installed app's entitlements.
+    func renewLiveContainerProfiles(for app: ALTApplication, team: ALTTeam, session: ALTAppleAPISession) async throws -> [String: ALTProvisioningProfile]
+    {
+        guard let resignedBundleID = Bundle.activeBundle.bundleIdentifier else { throw OperationError.invalidApp }
+        
+        let appIDs = try await withCheckedThrowingContinuation { continuation in
+            ALTAppleAPI.shared.fetchAppIDs(for: team, session: session) { (appIDs, error) in
+                continuation.resume(with: Result(appIDs, error))
+            }
+        }
+        
+        var profiles = [String: ALTProvisioningProfile]()
+        
+        for bundle in [app] + app.appExtensions
+        {
+            let bundleID = bundle.bundleIdentifier.replacingOccurrences(of: app.bundleIdentifier, with: resignedBundleID)
+            guard let appID = appIDs.first(where: { $0.bundleIdentifier.lowercased() == bundleID.lowercased() }) else { continue }
+            
+            profiles[bundle.bundleIdentifier] = try await withCheckedThrowingContinuation { continuation in
+                self.fetchProvisioningProfile(for: appID, team: team, session: session) { continuation.resume(with: $0) }
+            }
+        }
+        
+        guard profiles[app.bundleIdentifier] != nil else {
+            throw OperationError.forbidden(failureReason: NSLocalizedString("This app was installed with a different Apple ID. Sign in with the one you used in iloader, or reinstall it.", comment: ""))
+        }
+        
+        return profiles
+    }
+    
     func prepareProvisioningProfile(for app: ALTApplication, parentApp: ALTApplication?, resignedParentBundleID: String?, team: ALTTeam, session: ALTAppleAPISession, completionHandler: @escaping (Result<ALTProvisioningProfile, Error>) -> Void)
     {
         DatabaseManager.shared.persistentContainer.performBackgroundTask { (context) in
