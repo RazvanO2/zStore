@@ -92,6 +92,21 @@ plist 'Add :NSBonjourServices: string _altserver._tcp' "$APP/PlugIns/LiveProcess
 plist 'Set :NSLocalNetworkUsageDescription zStore needs this to find AltServer. Apps you run in LiveContainer may use it too.' "$APP/Info.plist"
 
 plist 'Set :CFBundleDisplayName zStore' "$APP/Info.plist"
+
+# LiveContainer's icon is compiled into its asset catalog, so use image files instead. iOS prefers the catalog unless we remove its name.
+ICON=AltStore/Resources/Icons.xcassets/AppIcon.appiconset/zStore.png
+for icon in 60x60@2x:120 60x60@3x:180 76x76@2x~ipad:152 83.5x83.5@2x~ipad:167; do
+	sips -z "${icon#*:}" "${icon#*:}" "$ICON" --out "$APP/zStoreIcon${icon%:*}.png" >/dev/null
+done
+plist 'Delete :CFBundleIconName' "$APP/Info.plist"
+for icons in CFBundleIcons CFBundleIcons~ipad; do
+	plist "Delete :$icons:CFBundlePrimaryIcon" "$APP/Info.plist"
+	plist "Add :$icons:CFBundlePrimaryIcon:CFBundleIconFiles array" "$APP/Info.plist"
+	plist "Add :$icons:CFBundlePrimaryIcon:CFBundleIconFiles: string zStoreIcon60x60" "$APP/Info.plist"
+done
+plist 'Add :CFBundleIcons~ipad:CFBundlePrimaryIcon:CFBundleIconFiles: string zStoreIcon76x76' "$APP/Info.plist"
+plist 'Add :CFBundleIcons~ipad:CFBundlePrimaryIcon:CFBundleIconFiles: string zStoreIcon83.5x83.5' "$APP/Info.plist"
+
 # AltStore re-caches the installed app only when its version changes.
 plist "Set :CFBundleVersion $(plist 'Print :CFBundleVersion' "$APP/Info.plist").$(date +%y%m%d%H%M)" "$APP/Info.plist"
 plist 'Set :PreferenceSpecifiers:3:Title Open zStore' "$APP/Settings.bundle/Root.plist"

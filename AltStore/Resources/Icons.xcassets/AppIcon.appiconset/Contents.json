@@ -1,7 +1,7 @@
 {
   "images" : [
     {
-      "filename" : "AltStore-2.0.png",
+      "filename" : "zStore.png",
       "idiom" : "universal",
       "platform" : "ios",
       "size" : "1024x1024"
@@ -13,7 +13,7 @@
           "value" : "dark"
         }
       ],
-      "filename" : "DarkIcon.png",
+      "filename" : "zStore-Dark.png",
       "idiom" : "universal",
       "platform" : "ios",
       "size" : "1024x1024"
@@ -25,7 +25,7 @@
           "value" : "tinted"
         }
       ],
-      "filename" : "DarkIcon 1.png",
+      "filename" : "zStore-Tinted.png",
       "idiom" : "universal",
       "platform" : "ios",
       "size" : "1024x1024"

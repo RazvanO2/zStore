@@ -6,7 +6,7 @@
 	<array>
 		<dict>
 			<key>name</key>
-			<string>AltStore PAL</string>
+			<string>zStore</string>
 			<key>imageName</key>
 			<string>AppIcon</string>
 		</dict>

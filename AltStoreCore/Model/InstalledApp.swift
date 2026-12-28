@@ -13,11 +13,7 @@ import AltSign
 
 extension InstalledApp
 {
-    #if MARKETPLACE
     public static let defaultAltStoreIconName: String = "AppIcon"
-    #else
-    public static let defaultAltStoreIconName: String = "Original"
-    #endif
     
     public static var freeAccountActiveAppsLimit: Int {
         if UserDefaults.standard.ignoreActiveAppsLimit

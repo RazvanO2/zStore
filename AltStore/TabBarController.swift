@@ -47,6 +47,8 @@ class TabBarController: UITabBarController
     {
         super.viewDidLoad()
         
+        self.tabBar.tintColor = UIColor(resource: .tabTint)
+        
         let browseNavigationController = self.viewControllers![Tab.browse.rawValue] as! UINavigationController
         browseNavigationController.tabBarItem.image = UIImage(systemName: "bag")
         self.featuredViewController = browseNavigationController.viewControllers.first as? FeaturedViewController

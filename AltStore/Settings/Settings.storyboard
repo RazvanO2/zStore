@@ -1534,7 +1534,7 @@ Settings by i cons from the Noun Project</string>
         <image name="Threads" width="130" height="130"/>
         <image name="Twitter" width="130" height="130"/>
         <namedColor name="SettingsBackground">
-            <color red="0.0039215686274509803" green="0.50196078431372548" blue="0.51764705882352946" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="0.7215686274509804" green="0.050980392156862744" blue="0.18823529411764706" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </namedColor>
         <systemColor name="darkTextColor">
             <color white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>

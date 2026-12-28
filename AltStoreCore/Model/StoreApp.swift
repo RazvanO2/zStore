@@ -614,7 +614,7 @@ public extension StoreApp
         app.bundleIdentifier = StoreApp.altstoreAppID
         app.developerName = "Riley Testut"
         app.localizedDescription = "zStore is AltStore running inside LiveContainer."
-        app.iconURL = URL(string: "https://user-images.githubusercontent.com/705880/63392210-540c5980-c37b-11e9-968c-8742fc68ab2e.png")!
+        app.iconURL = URL(string: "https://raw.githubusercontent.com/RazvanO2/zStore/classic/AltStore/Resources/Icons.xcassets/AppIcon.appiconset/zStore.png")!
         app.screenshotURLs = []
         app.sourceIdentifier = Source.altStoreIdentifier
         

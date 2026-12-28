@@ -69,6 +69,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         
         self.setTintColor()
         self.prepareImageCache()
+        self.resetLiveContainerIconIfNeeded()
         
         ServerManager.shared.startDiscovering()
         
@@ -187,6 +188,18 @@ private extension AppDelegate
     func setTintColor()
     {
         self.window?.tintColor = .altPrimary
+    }
+    
+    // LiveContainer caches our icon for its toolbar in our own caches directory, but never updates it.
+    func resetLiveContainerIconIfNeeded()
+    {
+        let versionKey = "ZSIconCacheVersion"
+        guard let version = Bundle.zStoreVersion, version != UserDefaults.standard.string(forKey: versionKey) else { return }
+        
+        let iconCacheURL = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("BuiltInSideStoreIconCache", isDirectory: true)
+        try? FileManager.default.removeItem(at: iconCacheURL)
+        
+        UserDefaults.standard.set(version, forKey: versionKey)
     }
     
     func prepareImageCache()
