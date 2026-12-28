@@ -262,9 +262,16 @@ public extension Error
     }
     
     var localizedErrorCode: String {
-        let nsError = self as NSError
-        let localizedErrorCode = String(format: NSLocalizedString("%@ %@", comment: ""), nsError.domain, self.displayCode as NSNumber)
+        let localizedErrorCode = String(format: NSLocalizedString("%@ %@", comment: ""), self.displayDomain, self.displayCode as NSNumber)
         return localizedErrorCode
+    }
+    
+    var displayDomain: String {
+        // Domains start with the module's name, which is only SideStore because LiveContainer requires it.
+        // Display the name AltStore uses instead so users can look up errors in its FAQ.
+        let domain = (self as NSError).domain
+        guard domain.hasPrefix("SideStore.") else { return domain }
+        return "AltStore." + domain.dropFirst("SideStore.".count)
     }
     
     var displayCode: Int {

@@ -8,9 +8,6 @@
 
 import UIKit
 import SafariServices
-import MessageUI
-import Intents
-import IntentsUI
 
 import AltStoreCore
 import AltSign
@@ -44,8 +41,8 @@ extension SettingsViewController
     
     fileprivate enum AppRefreshRow: Int, CaseIterable
     {
-        case backgroundRefresh
-        case addToSiri
+        case refreshWhenOpened
+        case openShortcuts
     }
     
     fileprivate enum CreditsRow: Int, CaseIterable
@@ -59,12 +56,12 @@ extension SettingsViewController
     fileprivate enum TechyThingsRow: Int, CaseIterable
     {
         case errorLog
+        case copyDiagnostics
         case clearCache
     }
     
     fileprivate enum DebugRow: Int, CaseIterable
     {
-        case sendFeedback
         case refreshAttempts
         case responseCaching
     }
@@ -141,9 +138,9 @@ class SettingsViewController: UITableViewController
         debugModeGestureRecognizer.numberOfTouchesRequired = 3
         self.tableView.addGestureRecognizer(debugModeGestureRecognizer)
         
-        if let version = Bundle.main.object(forInfoDictionaryKey: "ALTVersion") as? String
+        if let version = Bundle.zStoreVersion, let altStoreVersion = Bundle.main.object(forInfoDictionaryKey: "ALTVersion") as? String
         {
-            self.versionLabel.text = NSLocalizedString(String(format: "Version %@", version), comment: "AltStore Version")
+            self.versionLabel.text = String(format: NSLocalizedString("zStore %@ (AltStore %@)", comment: ""), version, altStoreVersion)
         }
         else if let installedApp = InstalledApp.fetchAltStore(in: DatabaseManager.shared.viewContext)
         {
@@ -300,7 +297,7 @@ private extension SettingsViewController
             }
             else
             {
-                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Sign in with your Apple ID to download apps from AltStore.", comment: "")
+                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Sign in with your Apple ID to download apps from zStore.", comment: "")
             }
             
         case .patreon:
@@ -327,7 +324,7 @@ private extension SettingsViewController
             }
             else
             {
-                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Enable Background Refresh to automatically refresh apps in the background when connected to the same Wi-Fi as AltServer.", comment: "")
+                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Refreshes your apps when you open zStore near AltServer. To refresh without opening it, create an automation in Shortcuts that runs “Refresh All Apps” every day.", comment: "")
             }
             
         case .display:
@@ -337,7 +334,7 @@ private extension SettingsViewController
             }
             else
             {
-                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Personalize your AltStore experience by choosing an alternate app icon.", comment: "")
+                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Personalize your zStore experience by choosing an alternate app icon.", comment: "")
             }
             
             
@@ -351,7 +348,7 @@ private extension SettingsViewController
             }
             else
             {
-                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Export AltStore‘s signing certificate for use with other apps.", comment: "")
+                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Export zStore‘s signing certificate for use with other apps.", comment: "")
             }
             
         case .remoteAltServer:
@@ -366,7 +363,7 @@ private extension SettingsViewController
             else
             {
                 settingsHeaderFooterView.secondaryLabel.text = self.isRemoteAltServerConfigured
-                    ? NSLocalizedString("When enabled, AltStore will sideload apps using a remote AltServer instead of a computer.", comment: "")
+                    ? NSLocalizedString("When enabled, zStore will sideload apps using a remote AltServer instead of a computer.", comment: "")
                     : NSLocalizedString("Set up Remote AltServer to sideload apps without a computer.", comment: "")
             }
             
@@ -377,7 +374,7 @@ private extension SettingsViewController
             }
             else
             {
-                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Free up disk space by removing non-essential data, such as temporary files and backups for uninstalled apps.", comment: "")
+                settingsHeaderFooterView.secondaryLabel.text = NSLocalizedString("Diagnostics don’t include your Apple ID or UDID. Clearing the cache removes non-essential data, such as temporary files and backups for uninstalled apps.", comment: "")
             }
             
         case .credits:
@@ -431,8 +428,8 @@ private extension SettingsViewController
             let isHidden = !(UserDefaults.standard.isCowExploitSupported && UserDefaults.standard.isDebugModeEnabled)
             return isHidden
             
-        case .appRefresh:
-            // LiveContainer handles background refreshes with its "Refresh All Apps" shortcut.
+        case .display:
+            // LiveContainer doesn't contain our alternate icons.
             return Bundle.isEmbeddedInLiveContainer
             
         case .remoteAltServer:
@@ -533,19 +530,18 @@ private extension SettingsViewController
         UserDefaults.shared.isBundleIDRandomizationEnabled = sender.isOn
     }
     
-    @IBAction func addRefreshAppsShortcut()
+    func copyToPasteboard(_ text: String, message: String)
     {
-        guard let shortcut = INShortcut(intent: INInteraction.refreshAllApps().intent) else { return }
+        UIPasteboard.general.string = text
         
-        let viewController = INUIAddVoiceShortcutViewController(shortcut: shortcut)
-        viewController.delegate = self
-        viewController.modalPresentationStyle = .formSheet
-        self.present(viewController, animated: true, completion: nil)
+        let toastView = ToastView(text: message, detailText: nil)
+        toastView.tintColor = .black.withAlphaComponent(0.85) // The default color is the same as our background.
+        toastView.show(in: self)
     }
     
     func clearCache()
     {
-        let alertController = UIAlertController(title: NSLocalizedString("Are you sure you want to clear AltStore's cache?", comment: ""),
+        let alertController = UIAlertController(title: NSLocalizedString("Are you sure you want to clear zStore's cache?", comment: ""),
                                                 message: NSLocalizedString("This will remove all temporary files as well as backups for uninstalled apps.", comment: ""),
                                                 preferredStyle: .actionSheet)
         alertController.addAction(UIAlertAction(title: UIAlertAction.cancel.title, style: UIAlertAction.cancel.style) { [weak self] _ in
@@ -578,7 +574,7 @@ private extension SettingsViewController
             {
                 let (encryptedData, _) = try await self._exportSigningCertificate()
                 
-                let fileURL = FileManager.default.temporaryDirectory.appendingPathComponent("AltStoreSigningCertificate.p12")
+                let fileURL = FileManager.default.temporaryDirectory.appendingPathComponent("zStoreSigningCertificate.p12")
                 try encryptedData.write(to: fileURL, options: .atomic)
                 
                 let documentPicker = UIDocumentPickerViewController(forExporting: [fileURL], asCopy: false)
@@ -907,28 +903,6 @@ extension SettingsViewController
         return cell
     }
     
-    override func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat
-    {
-        let section = Section.allCases[indexPath.section]
-        switch section
-        {
-        case .account:
-            let row = AccountRow.allCases[indexPath.row]
-            switch row
-            {
-            #if !NOTARIZED
-            case .udid: return 0.0
-            #endif
-                
-            default: break
-            }
-            
-        default: break
-        }
-        
-        return super.tableView(tableView, heightForRowAt: indexPath)
-    }
-    
     override func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView?
     {
         let section = Section.allCases[section]
@@ -1007,8 +981,8 @@ extension SettingsViewController
             let row = AppRefreshRow.allCases[indexPath.row]
             switch row
             {
-            case .backgroundRefresh: break
-            case .addToSiri: self.addRefreshAppsShortcut()
+            case .refreshWhenOpened: break
+            case .openShortcuts: UIApplication.shared.open(URL(string: "shortcuts://")!)
             }
             
         case .codeSigning:
@@ -1040,6 +1014,7 @@ extension SettingsViewController
             switch row
             {
             case .errorLog: break
+            case .copyDiagnostics: self.copyToPasteboard(Diagnostics.report(), message: NSLocalizedString("Copied Diagnostics", comment: ""))
             case .clearCache: self.clearCache()
             }
             
@@ -1058,53 +1033,14 @@ extension SettingsViewController
                 self.tableView.deselectRow(at: selectedIndexPath, animated: true)
             }
             
-        case .debug:
-            let row = DebugRow.allCases[indexPath.row]
-            switch row
-            {
-            case .sendFeedback:
-                if MFMailComposeViewController.canSendMail()
-                {
-                    let mailViewController = MFMailComposeViewController()
-                    mailViewController.mailComposeDelegate = self
-                    mailViewController.setToRecipients(["support@altstore.io"])
-                    
-                    if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
-                    {
-                        mailViewController.setSubject("AltStore Beta \(version) Feedback")
-                    }
-                    else
-                    {
-                        mailViewController.setSubject("AltStore Beta Feedback")
-                    }
-                    
-                    self.present(mailViewController, animated: true, completion: nil)
-                }
-                else
-                {
-                    let toastView = ToastView(text: NSLocalizedString("Cannot Send Mail", comment: ""), detailText: nil)
-                    toastView.show(in: self)
-                }
-                
-            case .refreshAttempts, .responseCaching: break
-            }
+        case .account:
+            let row = AccountRow.allCases[indexPath.row]
+            guard row == .udid, let udid = UserDefaults.shared.deviceID else { break }
             
-        case .account, .patreon, .display, .instructions, .macDirtyCow, .experimental: break
+            self.copyToPasteboard(udid, message: NSLocalizedString("Copied UDID", comment: ""))
+            
+        case .patreon, .display, .instructions, .macDirtyCow, .experimental, .debug: break
         }
-    }
-}
-
-extension SettingsViewController: MFMailComposeViewControllerDelegate
-{
-    func mailComposeController(_ controller: MFMailComposeViewController, didFinishWith result: MFMailComposeResult, error: Error?)
-    {
-        if let error = error
-        {
-            let toastView = ToastView(error: error)
-            toastView.show(in: self)
-        }
-        
-        controller.dismiss(animated: true, completion: nil)
     }
 }
 
@@ -1113,33 +1049,5 @@ extension SettingsViewController: UIGestureRecognizerDelegate
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool
     {
         return true
-    }
-}
-
-extension SettingsViewController: INUIAddVoiceShortcutViewControllerDelegate
-{
-    func addVoiceShortcutViewController(_ controller: INUIAddVoiceShortcutViewController, didFinishWith voiceShortcut: INVoiceShortcut?, error: Error?)
-    {
-        if let indexPath = self.tableView.indexPathForSelectedRow
-        {
-            self.tableView.deselectRow(at: indexPath, animated: true)
-        }
-        
-        controller.dismiss(animated: true, completion: nil)
-        
-        guard let error = error else { return }
-        
-        let toastView = ToastView(error: error)
-        toastView.show(in: self)
-    }
-    
-    func addVoiceShortcutViewControllerDidCancel(_ controller: INUIAddVoiceShortcutViewController)
-    {
-        if let indexPath = self.tableView.indexPathForSelectedRow
-        {
-            self.tableView.deselectRow(at: indexPath, animated: true)
-        }
-        
-        controller.dismiss(animated: true, completion: nil)
     }
 }

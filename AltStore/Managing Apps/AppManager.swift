@@ -483,9 +483,25 @@ extension AppManager
     }
     
     @MainActor
-    func requestDeviceUDID(presentingViewController: UIViewController) async throws -> String
+    func requestDeviceUDID(from devices: [ALTDevice], presentingViewController: UIViewController) async throws -> String
     {
-        let alertController = UIAlertController(title: NSLocalizedString("Please enter your device's UDID.", comment: ""), message: NSLocalizedString("AltStore requires your UDID in order to prepare apps to run on this device.", comment: ""), preferredStyle: .alert)
+        // Show alerts on top of presented view controller (if there is one).
+        let presentingViewController = presentingViewController.presentedViewController ?? presentingViewController
+        
+        if devices.count > 1
+        {
+            let deviceActions = devices.map { UIAlertAction(title: "\($0.name) (…\($0.identifier.suffix(4)))", style: .default) }
+            let enterAction = UIAlertAction(title: NSLocalizedString("Enter UDID…", comment: ""), style: .default)
+            
+            let action = try await presentingViewController.presentConfirmationAlert(title: NSLocalizedString("Which device is this?", comment: ""),
+                                                                                    message: NSLocalizedString("Your Apple ID has several devices with the same chip, so zStore can’t tell which one it’s running on. The last 4 characters of each UDID are in parentheses.", comment: ""),
+                                                                                    actions: deviceActions + [enterAction])
+            if let index = deviceActions.firstIndex(of: action)
+            {
+                return devices[index].identifier
+            }
+        }
+        let alertController = UIAlertController(title: NSLocalizedString("Please enter your device's UDID.", comment: ""), message: NSLocalizedString("zStore requires your UDID in order to prepare apps to run on this device.", comment: ""), preferredStyle: .alert)
         alertController.addTextField { (textField) in
             textField.placeholder = "00001234-000ABCDEFGHIJKLM"
             textField.autocorrectionType = .no
@@ -510,8 +526,6 @@ extension AppManager
                 continuation.resume(throwing: CancellationError())
             })
             
-            // Show alert on top of presented view controller (if there is one).
-            let presentingViewController = presentingViewController.presentedViewController ?? presentingViewController
             presentingViewController.present(alertController, animated: true, completion: nil)
         }
         
@@ -567,6 +581,28 @@ extension AppManager
         NotificationCenter.default.post(name: AppManager.didRemoveSourceNotification, object: source)
     }
     
+    /// Returns normally if the user wants to install the app on the Home Screen instead.
+    @MainActor
+    private func offerInstallingInLiveContainer(appName: String, downloadURL: URL, presentingViewController: UIViewController) async throws
+    {
+        let title = String(format: NSLocalizedString("Install %@", comment: ""), appName)
+        let message = NSLocalizedString("Apps in LiveContainer don’t count toward your Apple ID’s app limit and don’t need to be refreshed, but app extensions and push notifications may not work.\n\nzStore will close so LiveContainer can download the app.", comment: "")
+        
+        let liveContainerAction = UIAlertAction(title: NSLocalizedString("Install in LiveContainer", comment: ""), style: .default)
+        let homeScreenAction = UIAlertAction(title: NSLocalizedString("Install on Home Screen", comment: ""), style: .default)
+        
+        let action = try await presentingViewController.presentConfirmationAlert(title: title, message: message, actions: [liveContainerAction, homeScreenAction])
+        guard action == liveContainerAction else { return }
+        
+        // Opening LiveContainer quits zStore, which would interrupt these.
+        guard self.installationProgress.isEmpty && self.refreshProgress.isEmpty else {
+            throw OperationError.forbidden(failureReason: NSLocalizedString("Wait until zStore has finished installing and refreshing other apps, then try again.", comment: ""))
+        }
+        
+        try LiveContainer.install(from: downloadURL)
+        throw CancellationError()
+    }
+    
     @discardableResult
     func installAsync<T: AppProtocol>(@AsyncManaged _ app: T, presentingViewController: UIViewController?, context: AuthenticatedOperationContext = AuthenticatedOperationContext(),
                                       completionHandler: @escaping (Result<InstalledApp, Error>) -> Void) async -> RefreshGroup
@@ -576,6 +612,12 @@ extension AppManager
         
         do
         {
+            if let presentingViewController, let downloadURL = await $app.perform({ LiveContainer.downloadURL(for: $0) })
+            {
+                let appName = await $app.perform { $0.name }
+                try await self.offerInstallingInLiveContainer(appName: appName, downloadURL: downloadURL, presentingViewController: presentingViewController)
+            }
+            
             // Check if we need to add source first before installing app.
             if let source = await $app.perform({ $0.storeApp?.source }), try await !source.isAdded
             {
@@ -2274,8 +2316,8 @@ private extension AppManager
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: timeIntervalUntilNotification, repeats: false)
         
         let content = UNMutableNotificationContent()
-        content.title = NSLocalizedString("AltStore Expiring Soon", comment: "")
-        content.body = NSLocalizedString("AltStore will expire in 24 hours. Open the app and refresh it to prevent it from expiring.", comment: "")
+        content.title = NSLocalizedString("zStore Expiring Soon", comment: "")
+        content.body = NSLocalizedString("zStore will expire in 24 hours. Open the app and refresh it to prevent it from expiring.", comment: "")
         content.sound = .default
         
         let request = UNNotificationRequest(identifier: AppManager.expirationWarningNotificationID, content: content, trigger: trigger)

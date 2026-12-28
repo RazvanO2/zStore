@@ -162,19 +162,19 @@ struct OperationError: ALTLocalizedError
         case .unknownResult: return NSLocalizedString("The operation returned an unknown result.", comment: "")
         case .timedOut: return NSLocalizedString("The operation timed out.", comment: "")
         case .notAuthenticated: return NSLocalizedString("You are not signed in.", comment: "")
-        case .unknownUDID: return NSLocalizedString("AltStore could not determine this device's UDID.", comment: "")
+        case .unknownUDID: return NSLocalizedString("zStore could not determine this device's UDID.", comment: "")
         case .invalidApp: return NSLocalizedString("The app is in an invalid format.", comment: "")
         case .invalidParameters: return NSLocalizedString("Invalid parameters.", comment: "")
         case .maximumAppIDLimitReached: return NSLocalizedString("You cannot register more than 10 App IDs within a 7 day period.", comment: "")
         case .noSources: return NSLocalizedString("There are no AltStore sources.", comment: "")
-        case .missingAppGroup: return NSLocalizedString("AltStore's shared app group could not be accessed.", comment: "")
+        case .missingAppGroup: return NSLocalizedString("zStore's shared app group could not be accessed.", comment: "")
         case .forbidden:
             guard let failureReason = self._failureReason else { return NSLocalizedString("The operation is forbidden.", comment: "") }
             return failureReason
             
         case .sourceNotAdded:
             let sourceName = self.sourceName.map { String(format: NSLocalizedString("The source “%@”", comment: ""), $0) } ?? NSLocalizedString("The source", comment: "")
-            return String(format: NSLocalizedString("%@ is not added to AltStore.", comment: ""), sourceName)
+            return String(format: NSLocalizedString("%@ is not added to zStore.", comment: ""), sourceName)
 
         case .appNotFound:
             let appName = self.appName ?? NSLocalizedString("The app", comment: "")
@@ -182,7 +182,7 @@ struct OperationError: ALTLocalizedError
 
         case .openAppFailed:
             let appName = self.appName ?? NSLocalizedString("the app", comment: "")
-            return String(format: NSLocalizedString("AltStore was denied permission to launch %@.", comment: ""), appName)
+            return String(format: NSLocalizedString("zStore was denied permission to launch %@.", comment: ""), appName)
 
         case .serverNotFound: return NSLocalizedString("AltServer could not be found.", comment: "")
         case .connectionFailed: return NSLocalizedString("A connection to AltServer could not be established.", comment: "")
@@ -197,12 +197,12 @@ struct OperationError: ALTLocalizedError
             return String(format: NSLocalizedString("Your pledge is no longer active. Please renew it to continue using %@ normally.", comment: ""), appName)
 
         case .vpnNotConnected:
-            return NSLocalizedString("AltStore couldn’t reach the remote AltServer.", comment: "")
+            return NSLocalizedString("zStore couldn’t reach the remote AltServer.", comment: "")
 
         case .missingPairingFile:
             if #available(iOS 27, *)
             {
-                return NSLocalizedString("This device hasn’t been paired with AltStore.", comment: "")
+                return NSLocalizedString("This device hasn’t been paired with zStore.", comment: "")
             }
             else
             {
@@ -221,9 +221,9 @@ struct OperationError: ALTLocalizedError
     var recoverySuggestion: String? {
         switch self.code
         {
-        case .serverNotFound: return NSLocalizedString("Make sure you're on the same Wi-Fi network as a computer running AltServer, or try connecting this device to your computer via USB.", comment: "")
+        case .serverNotFound: return NSLocalizedString("Open AltServer on your computer, then make sure this device is on the same Wi-Fi network or connected via USB.\n\nIf it still can’t be found, allow zStore to use the local network in Settings > Privacy & Security > Local Network.", comment: "")
         case .vpnNotConnected: return NSLocalizedString("Make sure Wi-Fi and LocalDevVPN are both connected, then try again.", comment: "")
-        case .missingPairingFile: return NSLocalizedString("Set up a remote AltServer in AltStore’s settings, then try again.", comment: "")
+        case .missingPairingFile: return NSLocalizedString("Set up a remote AltServer in zStore’s settings, then try again.", comment: "")
         case .invalidPairingFile: return NSLocalizedString("Try pairing this device again.", comment: "")
         case .wiredConnectionRequired: return NSLocalizedString("Connect your device to a computer running AltServer via USB, then try again.", comment: "")
         case .maximumAppIDLimitReached:

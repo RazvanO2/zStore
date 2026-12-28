@@ -53,7 +53,7 @@ extension LaunchViewController
         }
         catch let error as NSError
         {
-            let title = error.userInfo[NSLocalizedFailureErrorKey] as? String ?? NSLocalizedString("Unable to Launch AltStore", comment: "")
+            let title = error.userInfo[NSLocalizedFailureErrorKey] as? String ?? NSLocalizedString("Unable to Launch zStore", comment: "")
             
             let errorDescription: String
             
@@ -95,6 +95,8 @@ extension LaunchViewController
         }
         
         self.updateKnownSources()
+        self.refreshAppsIfNeeded()
+        self.checkForZStoreUpdate()
         
         WidgetCenter.shared.reloadAllTimelines()
         
@@ -116,6 +118,57 @@ extension LaunchViewController
 
 private extension LaunchViewController
 {
+    // iOS can't launch us in the background when we're embedded in LiveContainer, so refresh when opened near AltServer instead.
+    func refreshAppsIfNeeded()
+    {
+        guard Bundle.isEmbeddedInLiveContainer,
+              UIApplication.shared.applicationState != .background,
+              UserDefaults.standard.isBackgroundRefreshEnabled,
+              DatabaseManager.shared.activeTeam() != nil
+        else { return }
+        
+        let installedApps = InstalledApp.fetchAppsForBackgroundRefresh(in: DatabaseManager.shared.viewContext)
+        guard !installedApps.isEmpty else { return }
+        
+        // Look for AltServer first, otherwise we'd log an error every time zStore is opened away from it.
+        let context = OperationContext()
+        let findServerOperation = AppManager.shared.findServer(context: context) { _ in }
+        findServerOperation.completionBlock = {
+            guard context.server != nil else { return }
+            
+            DispatchQueue.main.async {
+                AppManager.shared.backgroundRefresh(installedApps, presentsNotifications: false) { _ in }
+            }
+        }
+    }
+    
+    func checkForZStoreUpdate()
+    {
+        guard let currentVersion = Bundle.zStoreVersion else { return }
+        
+        Task<Void, Never> { @MainActor in
+            let notifiedVersionKey = "ZSNotifiedVersion"
+            
+            guard let release = try? await ZStoreRelease.fetchLatest(),
+                  release.isNewer(than: currentVersion),
+                  release.version != UserDefaults.standard.string(forKey: notifiedVersionKey)
+            else { return }
+            
+            let title = String(format: NSLocalizedString("zStore %@ Is Available", comment: ""), release.version)
+            let message = NSLocalizedString("To update, download it on your computer and import it with iloader.", comment: "")
+            let viewAction = UIAlertAction(title: NSLocalizedString("View Release", comment: ""), style: .default)
+            let cancelAction = UIAlertAction(title: NSLocalizedString("Not Now", comment: ""), style: .cancel)
+            
+            let action = try? await self.destinationViewController.presentConfirmationAlert(title: title, message: message, actions: [viewAction], cancelAction: cancelAction)
+            UserDefaults.standard.set(release.version, forKey: notifiedVersionKey)
+            
+            if action == viewAction
+            {
+                await UIApplication.shared.open(release.htmlURL)
+            }
+        }
+    }
+    
     func updateKnownSources()
     {
         AppManager.shared.updateKnownSources { result in

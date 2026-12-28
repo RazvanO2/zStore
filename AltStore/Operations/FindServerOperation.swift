@@ -62,7 +62,13 @@ class FindServerOperation: ResultOperation<Server?>, @unchecked Sendable
         self.discoverLocalServer()
         
         // Wait for either callback or timeout.
-        DispatchQueue.global().asyncAfter(deadline: .now() + 1.0) {
+        self.checkForServers(until: Date(timeIntervalSinceNow: 6.0), after: 1.0)
+    }
+    
+    // It can take a few seconds to discover AltServer over Wi-Fi, especially right after launching, so keep checking until the deadline.
+    private func checkForServers(until deadline: Date, after delay: TimeInterval)
+    {
+        DispatchQueue.global().asyncAfter(deadline: .now() + delay) {
             if let machServiceName = self.localServerMachServiceName
             {
                 Logger.sideload.notice("Found AltDaemon!")
@@ -91,6 +97,10 @@ class FindServerOperation: ResultOperation<Server?>, @unchecked Sendable
                 
                 // Any available server.
                 self.finish(.success(server))
+            }
+            else if Date() < deadline && !self.isCancelled
+            {
+                self.checkForServers(until: deadline, after: 0.5)
             }
             else
             {

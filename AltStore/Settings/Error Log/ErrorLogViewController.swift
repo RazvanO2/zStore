@@ -279,7 +279,7 @@ private extension ErrorLogViewController
         let baseURL = URL(string: "https://faq.altstore.io/getting-started/error-codes")!
         var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false)!
         
-        let query = [loggedError.domain, "\(loggedError.error.displayCode)"].joined(separator: "+")
+        let query = [loggedError.error.displayDomain, "\(loggedError.error.displayCode)"].joined(separator: "+")
         components.queryItems = [URLQueryItem(name: "q", value: query)]
         
         let safariViewController = SFSafariViewController(url: components.url ?? baseURL)

@@ -51,7 +51,7 @@ class ImportCertificateViewController: UIViewController
         
         self.placeholderView.detailTextLabel.textAlignment = .left
         self.placeholderView.detailTextLabel.textColor = UIColor.white.withAlphaComponent(0.6)
-        self.placeholderView.detailTextLabel.text = NSLocalizedString("AltStore is unable to use an existing signing certificate, so it must create a new one. This will cause any apps installed with AltStore on other devices to stop working.\n\nTo prevent this, please export the signing certificate from AltStore's settings on another device and import it below.", comment: "")
+        self.placeholderView.detailTextLabel.text = NSLocalizedString("zStore is unable to use an existing signing certificate, so it must create a new one. This will cause any apps installed with zStore on other devices to stop working.\n\nTo prevent this, please export the signing certificate from zStore's settings on another device and import it below.", comment: "")
         
         self.importButton.preferredFont = UIFont.systemFont(ofSize: 19, weight: .semibold)
         self.cancelButton.titleLabel?.font = UIFont.systemFont(ofSize: 20, weight: .semibold)
@@ -127,7 +127,7 @@ private extension ImportCertificateViewController
             do
             {
                 let action = UIAlertAction(title: NSLocalizedString("Skip", comment: ""), style: .destructive)
-                try await self.presentConfirmationAlert(title: NSLocalizedString("Skip Importing Certificate?", comment: ""), message: NSLocalizedString("Apps installed with AltStore on other devices may stop working.", comment: ""), primaryAction: action)
+                try await self.presentConfirmationAlert(title: NSLocalizedString("Skip Importing Certificate?", comment: ""), message: NSLocalizedString("Apps installed with zStore on other devices may stop working.", comment: ""), primaryAction: action)
                 
                 self.completionHandler?(.failure(CancellationError()))
             }

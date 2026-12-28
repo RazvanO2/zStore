@@ -610,10 +610,10 @@ public extension StoreApp
     class func makeAltStoreApp(version: String, buildVersion: String?, in context: NSManagedObjectContext) -> StoreApp
     {
         let app = StoreApp(context: context)
-        app.name = "AltStore"
+        app.name = "zStore"
         app.bundleIdentifier = StoreApp.altstoreAppID
         app.developerName = "Riley Testut"
-        app.localizedDescription = "AltStore is an alternative App Store."
+        app.localizedDescription = "zStore is AltStore running inside LiveContainer."
         app.iconURL = URL(string: "https://user-images.githubusercontent.com/705880/63392210-540c5980-c37b-11e9-968c-8742fc68ab2e.png")!
         app.screenshotURLs = []
         app.sourceIdentifier = Source.altStoreIdentifier

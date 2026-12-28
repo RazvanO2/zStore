@@ -273,7 +273,7 @@ class AuthenticationOperation: ResultOperation<(ALTTeam, ALTCertificate, ALTAppl
                 
                 if Bundle.isEmbeddedInLiveContainer
                 {
-                    self.shareWithLiveContainer(altCertificate)
+                    LiveContainer.share(altCertificate)
                 }
                 
                 self.showInstructionsIfNecessary() { (didShowInstructions) in
@@ -328,21 +328,6 @@ private extension AuthenticationOperation
 
 private extension AuthenticationOperation
 {
-    // LiveContainer signs its apps with our certificate, so provide it directly instead of requiring users to import it.
-    func shareWithLiveContainer(_ certificate: ALTCertificate)
-    {
-        // LiveContainer redirects every UserDefaults suite we open into our own container, so we must use its existing instance.
-        guard
-            let liveContainerDefaults = (UserDefaults.self as AnyObject).perform(Selector(("lcSharedDefaults")))?.takeUnretainedValue() as? UserDefaults,
-            let password = certificate.machineIdentifier,
-            let data = certificate.encryptedP12Data(withPassword: password)
-        else { return Logger.sideload.error("Failed to share signing certificate with LiveContainer.") }
-        
-        liveContainerDefaults.set(data, forKey: "LCCertificateData")
-        liveContainerDefaults.set(password, forKey: "LCCertificatePassword")
-        liveContainerDefaults.set(Date(), forKey: "LCCertificateUpdateDate")
-    }
-    
     func signIn(completionHandler: @escaping (Result<(ALTAccount, ALTAppleAPISession), Swift.Error>) -> Void)
     {
         func authenticate()
@@ -689,7 +674,9 @@ private extension AuthenticationOperation
                         }
                         else
                         {
-                            udid = try await AppManager.shared.requestDeviceUDID(presentingViewController: presentingViewController)
+                            let profile = ALTProvisioningProfile(url: Bundle.activeBundle.provisioningProfileURL)
+                            let possibleUDIDs = UIDevice.possibleUDIDs(in: profile?.deviceIDs ?? [])
+                            udid = try await AppManager.shared.requestDeviceUDID(from: devices.filter { possibleUDIDs.contains($0.identifier) }, presentingViewController: presentingViewController)
                         }
                         
                         do

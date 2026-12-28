@@ -202,6 +202,11 @@
 		BF8CAE462489E772004D6CCE /* AppManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF8CAE432489E772004D6CCE /* AppManager.swift */; };
 		BF8CAE472489E772004D6CCE /* DaemonRequestHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF8CAE442489E772004D6CCE /* DaemonRequestHandler.swift */; };
 		BF8CAE4E248AEABA004D6CCE /* UIDevice+Jailbreak.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF8CAE4D248AEABA004D6CCE /* UIDevice+Jailbreak.swift */; };
+		5A5700000000000000000011 /* UIDevice+UDID.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5700000000000000000001 /* UIDevice+UDID.swift */; };
+		5A5700000000000000000012 /* LiveContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5700000000000000000002 /* LiveContainer.swift */; };
+		5A5700000000000000000013 /* ZStoreRelease.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5700000000000000000003 /* ZStoreRelease.swift */; };
+		5A5700000000000000000014 /* Diagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5700000000000000000004 /* Diagnostics.swift */; };
+		5A5700000000000000000015 /* ZStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5700000000000000000005 /* ZStoreTests.swift */; };
 		BF8F69C222E659F700049BA1 /* AppContentViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF8F69C122E659F700049BA1 /* AppContentViewController.swift */; };
 		BF8F69C422E662D300049BA1 /* AppViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF8F69C322E662D300049BA1 /* AppViewController.swift */; };
 		BF904DEA265DAE9A00E86C2A /* InstalledApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF904DE9265DAE9A00E86C2A /* InstalledApp.swift */; };
@@ -415,8 +420,6 @@
 		D557A4832AE85DB7007D0DCF /* PledgeReward.swift in Sources */ = {isa = PBXBuildFile; fileRef = D557A4822AE85DB7007D0DCF /* PledgeReward.swift */; };
 		D557A4852AE88227007D0DCF /* PledgeTier.swift in Sources */ = {isa = PBXBuildFile; fileRef = D557A4842AE88227007D0DCF /* PledgeTier.swift */; };
 		D561AF822B21669400BF59C6 /* VerifyAppPledgeOperation.swift in Sources */ = {isa = PBXBuildFile; fileRef = D561AF812B21669400BF59C6 /* VerifyAppPledgeOperation.swift */; };
-		D561B2EB28EF5A4F006752E4 /* AltSign-Dynamic in Frameworks */ = {isa = PBXBuildFile; productRef = D561B2EA28EF5A4F006752E4 /* AltSign-Dynamic */; };
-		D561B2ED28EF5A4F006752E4 /* AltSign-Dynamic in Embed Frameworks */ = {isa = PBXBuildFile; productRef = D561B2EA28EF5A4F006752E4 /* AltSign-Dynamic */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		D56435E62E2ACC89007D1935 /* KeychainAccess in Frameworks */ = {isa = PBXBuildFile; productRef = D56435E52E2ACC89007D1935 /* KeychainAccess */; };
 		D56842A92C62A1A800FB1AB4 /* KeyedDecodingContainer+LocalizedValues.swift in Sources */ = {isa = PBXBuildFile; fileRef = D56842A82C62A1A800FB1AB4 /* KeyedDecodingContainer+LocalizedValues.swift */; };
 		D56915072AD5E91B00A2B747 /* Regex+Permissions.swift in Sources */ = {isa = PBXBuildFile; fileRef = D56915052AD5D75B00A2B747 /* Regex+Permissions.swift */; };
@@ -839,7 +842,6 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
-				D561B2ED28EF5A4F006752E4 /* AltSign-Dynamic in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1076,6 +1078,11 @@
 		BF8CAE432489E772004D6CCE /* AppManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppManager.swift; sourceTree = "<group>"; };
 		BF8CAE442489E772004D6CCE /* DaemonRequestHandler.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DaemonRequestHandler.swift; sourceTree = "<group>"; };
 		BF8CAE4D248AEABA004D6CCE /* UIDevice+Jailbreak.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIDevice+Jailbreak.swift"; sourceTree = "<group>"; };
+		5A5700000000000000000001 /* UIDevice+UDID.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIDevice+UDID.swift"; sourceTree = "<group>"; };
+		5A5700000000000000000002 /* LiveContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveContainer.swift; sourceTree = "<group>"; };
+		5A5700000000000000000003 /* ZStoreRelease.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZStoreRelease.swift; sourceTree = "<group>"; };
+		5A5700000000000000000004 /* Diagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Diagnostics.swift; sourceTree = "<group>"; };
+		5A5700000000000000000005 /* ZStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZStoreTests.swift; sourceTree = "<group>"; };
 		BF8F69C122E659F700049BA1 /* AppContentViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppContentViewController.swift; sourceTree = "<group>"; };
 		BF8F69C322E662D300049BA1 /* AppViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppViewController.swift; sourceTree = "<group>"; };
 		BF904DE9265DAE9A00E86C2A /* InstalledApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstalledApp.swift; sourceTree = "<group>"; };
@@ -1447,7 +1454,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D561B2EB28EF5A4F006752E4 /* AltSign-Dynamic in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2193,6 +2199,8 @@
 				D5399FAD2BE56B030038DDEF /* JoinPatreonViewController.swift */,
 				D5399FAF2BE56B120038DDEF /* JoinPatreonViewController.xib */,
 				825E55C7302D621900392655 /* OnDeviceClient.swift */,
+				5A5700000000000000000002 /* LiveContainer.swift */,
+				5A5700000000000000000003 /* ZStoreRelease.swift */,
 			);
 			path = "Managing Apps";
 			sourceTree = "<group>";
@@ -2248,6 +2256,7 @@
 				BFF0B6992322D7D0007A79E1 /* UIScreen+CompactHeight.swift */,
 				BF663C4E2433ED8200DAA738 /* FileManager+DirectorySize.swift */,
 				BF8CAE4D248AEABA004D6CCE /* UIDevice+Jailbreak.swift */,
+				5A5700000000000000000001 /* UIDevice+UDID.swift */,
 				BFE00A1F2503097F00EB4D0C /* INInteraction+AltStore.swift */,
 				D57F2C9326E01BC700B9FA39 /* UIDevice+Vibration.swift */,
 				D5927D6529DCC89000D6898E /* UINavigationBarAppearance+TintColor.swift */,
@@ -2293,6 +2302,7 @@
 				BFF0B68F23219C6D007A79E1 /* PatreonComponents.swift */,
 				BFF0B6912321A305007A79E1 /* AboutPatreonHeaderView.xib */,
 				BFF0B695232242D3007A79E1 /* LicensesViewController.swift */,
+				5A5700000000000000000004 /* Diagnostics.swift */,
 				D56D213F2B7D9942007641C5 /* AltAppIconsViewController.swift */,
 				D589170128C7D93500E39C8B /* Error Log */,
 				825E55CB302E69CE00392655 /* RemoteAltServerSetupView.swift */,
@@ -2533,6 +2543,7 @@
 			isa = PBXGroup;
 			children = (
 				D586D39A28EF58B0000E101F /* AltTests.swift */,
+				5A5700000000000000000005 /* ZStoreTests.swift */,
 				D56915082AD5F3E800A2B747 /* AltTests+Sources.swift */,
 				D5F5AF2D28FDD2EC00C938F5 /* TestErrors.swift */,
 			);
@@ -2908,7 +2919,6 @@
 			);
 			name = AltTests;
 			packageProductDependencies = (
-				D561B2EA28EF5A4F006752E4 /* AltSign-Dynamic */,
 			);
 			productName = AltTests;
 			productReference = D586D39828EF58B0000E101F /* AltTests.xctest */;
@@ -3728,6 +3738,10 @@
 				82AB00042FC0345000567241 /* RemoteAltServerView.swift in Sources */,
 				D57F2C9126E0070200B9FA39 /* EnableJITOperation.swift in Sources */,
 				BF8CAE4E248AEABA004D6CCE /* UIDevice+Jailbreak.swift in Sources */,
+				5A5700000000000000000011 /* UIDevice+UDID.swift in Sources */,
+				5A5700000000000000000012 /* LiveContainer.swift in Sources */,
+				5A5700000000000000000013 /* ZStoreRelease.swift in Sources */,
+				5A5700000000000000000014 /* Diagnostics.swift in Sources */,
 				D504F5BB2CE566FE00AD3760 /* InstalledAppsCollectionFooterView.swift in Sources */,
 				D5E1E7C128077DE90016FC96 /* UpdateKnownSourcesOperation.swift in Sources */,
 				D5399FAE2BE56B030038DDEF /* JoinPatreonViewController.swift in Sources */,
@@ -3853,6 +3867,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D586D39B28EF58B0000E101F /* AltTests.swift in Sources */,
+				5A5700000000000000000015 /* ZStoreTests.swift in Sources */,
 				D56915092AD5F3E800A2B747 /* AltTests+Sources.swift in Sources */,
 				D5F5AF2E28FDD2EC00C938F5 /* TestErrors.swift in Sources */,
 			);
@@ -4995,10 +5010,6 @@
 		D53FB4C330537302000546E8 /* AltSign-Static */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = "AltSign-Static";
-		};
-		D561B2EA28EF5A4F006752E4 /* AltSign-Dynamic */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = "AltSign-Dynamic";
 		};
 		D56435E52E2ACC89007D1935 /* KeychainAccess */ = {
 			isa = XCSwiftPackageProductDependency;

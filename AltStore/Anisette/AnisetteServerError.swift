@@ -98,7 +98,7 @@ struct AnisetteServerError: ALTLocalizedError
     var recoverySuggestion: String? {
         switch self.code
         {
-        case .unavailable, .invalidResponse: return NSLocalizedString("Try again in a few minutes, or choose a different server in AltStore’s settings.", comment: "")
+        case .unavailable, .invalidResponse: return NSLocalizedString("Try again in a few minutes, or choose a different server in zStore’s settings.", comment: "")
         case .invalidServer: return NSLocalizedString("Make sure the URL points to a valid remote AltServer and try again.", comment: "")
         }
     }
