@@ -282,11 +282,14 @@ extension AltTests
     {
         for error in VerificationError.testErrors
         {
-            let expectedErrorDomain = "AltStore.VerificationError"
+            let expectedErrorDomain = "SideStore.VerificationError"
             XCTAssertEqual(error._domain, expectedErrorDomain)
             
             let nsError = (error as NSError)
             XCTAssertEqual(nsError.domain, expectedErrorDomain)
+            
+            // Users should see the name used by AltStore's FAQ.
+            XCTAssertEqual(nsError.localizedErrorCode, "AltStore.VerificationError \(nsError.code)")
         }
     }
     

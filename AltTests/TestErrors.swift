@@ -218,7 +218,7 @@ extension ALTAppleAPIError
 extension OperationError
 {
     static var testErrors: [OperationError] {
-        OperationError.Code.allCases.map { code -> OperationError in
+        OperationError.Code.allCases.compactMap { code -> OperationError? in
             switch code
             {
             case .unknown: return .unknown()
@@ -228,7 +228,7 @@ extension OperationError
             case .appNotFound: return .appNotFound(name: "Delta")
             case .unknownUDID: return .unknownUDID
             case .invalidApp: return .invalidApp
-            case .invalidParameters: return .invalidParameters
+            case .invalidParameters: return .invalidParameters()
             case .maximumAppIDLimitReached: return .maximumAppIDLimitReached(appName: "Delta", requiredAppIDs: 2, availableAppIDs: 1, expirationDate: Date())
             case .noSources: return .noSources
             case .openAppFailed: return .openAppFailed(name: "Delta")
@@ -239,6 +239,11 @@ extension OperationError
             case .forbidden: return .forbidden()
             case .pledgeRequired: return .pledgeRequired(appName: "Delta")
             case .pledgeInactive: return .pledgeInactive(appName: "Delta")
+            case .sourceNotAdded: return nil // Requires a Source from the database.
+            case .vpnNotConnected: return .vpnNotConnected()
+            case .missingPairingFile: return .missingPairingFile()
+            case .invalidPairingFile: return .invalidPairingFile()
+            case .wiredConnectionRequired: return .wiredConnectionRequired()
             }
         }
     }
