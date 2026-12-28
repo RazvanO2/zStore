@@ -7,7 +7,6 @@
 //
 
 import Foundation
-import Playgrounds
 
 protocol CollatedTaskResultsProtocol<Value, Error>
 {

@@ -8,6 +8,8 @@
 
 import BackgroundTasks
 
+#if compiler(>=6.2) // Requires iOS 26 SDK
+
 @available(iOS 26, *)
 extension BGTaskScheduler
 {
@@ -53,3 +55,5 @@ extension BGTaskScheduler
         }
     }
 }
+
+#endif

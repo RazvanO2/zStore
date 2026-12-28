@@ -260,9 +260,11 @@ class HeaderContentViewController<Header: UIView, Content: ScrollableContentView
             self.backButton.isHidden = true
             self.navigationBarButtonItem.isHidden = false
             
+            #if compiler(>=6.2) // Requires iOS 26 SDK
             // Fixes visual bug (hard scroll edge) on iOS 26
             self.headerScrollView.topEdgeEffect.isHidden = true
             self.contentViewController.scrollView.topEdgeEffect.isHidden = true
+            #endif
         }
         else
         {

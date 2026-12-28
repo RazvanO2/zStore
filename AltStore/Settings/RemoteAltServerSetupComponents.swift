@@ -168,24 +168,12 @@ struct GlassBadge: View
     let color: Color
     
     var body: some View {
-        if #available(iOS 26, *)
-        {
-            content
-                .font(.footnote.bold())
-                .foregroundStyle(color)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .glassEffect(.regular.tint(color.opacity(0.1)), in: .capsule)
-        }
-        else
-        {
-            content
-                .font(.footnote.bold())
-                .foregroundStyle(color)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(color.opacity(0.1), in: .capsule)
-        }
+        content
+            .font(.footnote.bold())
+            .foregroundStyle(color)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(color.opacity(0.1), in: .capsule)
     }
 }
 
@@ -195,34 +183,16 @@ private struct BottomButtonBar<Buttons: View>: ViewModifier
     
     func body(content: Content) -> some View
     {
-        if #available(iOS 26, *)
-        {
-            content.safeAreaBar(edge: .bottom, spacing: 40) {
-                VStack(spacing: 10) {
-                    buttons
-                }
-                .bold()
-                .tint(Color(.altPrimary))
-                .foregroundStyle(Color(uiColor: .systemBackground))
-                .controlSize(.large)
-                .padding(.horizontal, 34)
-                .buttonStyle(.glassProminent)
-                .buttonSizing(.flexible)
+        content.safeAreaInset(edge: .bottom, spacing: 40) {
+            VStack(spacing: 10) {
+                buttons
             }
-        }
-        else
-        {
-            content.safeAreaInset(edge: .bottom, spacing: 40) {
-                VStack(spacing: 10) {
-                    buttons
-                }
-                .bold()
-                .tint(Color(.altPrimary))
-                .foregroundStyle(Color(uiColor: .systemBackground))
-                .controlSize(.large)
-                .padding(.horizontal, 34)
-                .buttonStyle(.borderedProminent)
-            }
+            .bold()
+            .tint(Color(.altPrimary))
+            .foregroundStyle(Color(uiColor: .systemBackground))
+            .controlSize(.large)
+            .padding(.horizontal, 34)
+            .buttonStyle(.borderedProminent)
         }
     }
 }

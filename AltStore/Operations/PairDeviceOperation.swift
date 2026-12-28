@@ -80,6 +80,8 @@ struct PairError: ALTLocalizedError
     }
 }
 
+#if compiler(>=6.2) // Requires iOS 26 SDK
+
 @objc(PairDeviceOperation) @available(iOS 27, *)
 class PairDeviceOperation: ResultOperation<Void>, @unchecked Sendable
 {
@@ -365,3 +367,5 @@ private let ALTPairingPinCallback: PairableHostPinCb = { cPin, ctx in
     let pin = String(cString: cPin)
     Logger.main.info("Pairing device with PIN \(pin, privacy: .public)...")
 }
+
+#endif

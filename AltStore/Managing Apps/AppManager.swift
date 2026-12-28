@@ -154,6 +154,7 @@ extension AppManager
         return try OnDeviceClient(pairingFile: pairingFile)
     }
     
+    #if compiler(>=6.2) // Requires iOS 26 SDK
     @available(iOS 27, *)
     func pairDevice(context: OperationContext = OperationContext()) async throws
     {
@@ -177,6 +178,7 @@ extension AppManager
             pairDeviceOperation.cancel()
         }
     }
+    #endif
     
     func fetchAnisetteData(completionHandler: @escaping (Result<ALTAnisetteData, Error>) -> Void)
     {

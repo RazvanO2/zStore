@@ -91,19 +91,10 @@ struct RemoteAltServerSetupView: View
                 }
             }
             .toolbar {
-                if #available(iOS 26, *)
-                {
-                    SwiftUI.Button(role: .close) {
-                        if currentStep == plan.last { completionHandler() } else { dismiss() }
-                    }
+                SwiftUI.Button("Cancel") {
+                    if currentStep == plan.last { completionHandler() } else { dismiss() }
                 }
-                else
-                {
-                    SwiftUI.Button("Cancel") {
-                        if currentStep == plan.last { completionHandler() } else { dismiss() }
-                    }
-                    .tint(Color(.altPrimary))
-                }
+                .tint(Color(.altPrimary))
             }
             // Incrementing pairingAttempt restarts this task, cancelling any active pairing attempt before starting a new one.
             .task(id: pairingAttempt) {
@@ -142,6 +133,7 @@ struct RemoteAltServerSetupView: View
         {
             pairingState = .waiting
             
+            #if compiler(>=6.2) // Requires iOS 26 SDK
             if #available(iOS 27, *), plan.contains(.pairOnDevice)
             {
                 try await AppManager.shared.pairDevice()
@@ -150,6 +142,9 @@ struct RemoteAltServerSetupView: View
             {
                 try await self.waitForPairingFile()
             }
+            #else
+            try await self.waitForPairingFile()
+            #endif
             
             // Pairing can finish while the user is in the Settings app or behind a system prompt, so wait until they can see the result.
             if UIApplication.shared.applicationState != .active
@@ -323,18 +318,9 @@ private extension RemoteAltServerSetupView
                 {
                     SwiftUI.Button("Get LocalDevVPN") { openURL(URL(string: "https://apps.apple.com/app/id6755608044")!) }
                     
-                    if #available(iOS 26, *)
-                    {
-                        SwiftUI.Button("Not Now") { advance() }
-                            .buttonStyle(.glass)
-                            .foregroundStyle(Color(uiColor: .label))
-                    }
-                    else
-                    {
-                        SwiftUI.Button("Not Now") { advance() }
-                            .buttonStyle(.bordered)
-                            .foregroundStyle(Color(uiColor: .label))
-                    }
+                    SwiftUI.Button("Not Now") { advance() }
+                        .buttonStyle(.bordered)
+                        .foregroundStyle(Color(uiColor: .label))
                 }
             }
             .animation(.default, value: isVPNConnected)

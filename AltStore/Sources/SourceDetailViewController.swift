@@ -243,7 +243,9 @@ class SourceDetailViewController: HeaderContentViewController<SourceHeaderView, 
                     {
                         self.navigationBarButtonItem.image = UIImage(systemName: "plus")
                         self.navigationBarButtonItem.tintColor = tintColor
+                        #if compiler(>=6.2) // Requires iOS 26 SDK
                         self.navigationBarButtonItem.style = .prominent
+                        #endif
                         
                         self.navigationBarButton.menu = nil
                         self.navigationBarButtonItem.target = self

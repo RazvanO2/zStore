@@ -144,7 +144,9 @@ class AppViewController: UIViewController
         {
             if let downloadButton = self.navigationItem.rightBarButtonItem
             {
+                #if compiler(>=6.2) // Requires iOS 26 SDK
                 downloadButton.style = .prominent
+                #endif
                 downloadButton.tintColor = self.app.tintColor
             }
             
