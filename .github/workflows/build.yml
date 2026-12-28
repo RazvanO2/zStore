@@ -1,0 +1,47 @@
+name: Build
+
+# Push a tag like v1.1 to publish a release. Run manually to only get the IPA as an artifact.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Check that the tag matches the app's version
+        if: github.ref_type == 'tag'
+        run: |
+          version="$(/usr/libexec/PlistBuddy -c 'Print :ZSVersion' AltStore/Info.plist)"
+          if [[ "v$version" != "$GITHUB_REF_NAME" ]]; then
+            echo "::error::ZSVersion in AltStore/Info.plist is $version, but the tag is $GITHUB_REF_NAME"
+            exit 1
+          fi
+
+      - name: Build
+        run: ./build.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zStore
+          path: |
+            build/zStore.ipa
+            build/xcodebuild.log
+
+      - name: Publish release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" build/zStore.ipa --title "zStore ${GITHUB_REF_NAME#v}" --generate-notes --verify-tag
