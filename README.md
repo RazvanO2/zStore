@@ -38,7 +38,7 @@ AltServer for Windows, iPads and other iOS versions haven't been tested.
 
 ## Build
 
-Requires Xcode 16.2.
+Requires Xcode 16.2 to 16.4.
 
 ```sh
 git clone --recurse-submodules https://github.com/RazvanO2/zStore.git
